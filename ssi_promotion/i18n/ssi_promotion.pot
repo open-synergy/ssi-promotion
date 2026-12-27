@@ -1047,6 +1047,14 @@ msgid "Free-form note about this recognition document."
 msgstr ""
 
 #. module: ssi_promotion
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code__note
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__note
+msgid ""
+"Free-form note attached to the document, used for any additional remarks or "
+"information related to the transaction."
+msgstr ""
+
+#. module: ssi_promotion
 #: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_code_usage_recognition_view_search
 msgid "Group By"
 msgstr ""
@@ -1529,6 +1537,18 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,field_description:ssi_promotion.field_promotion_code_usage_allocation__partner_id
 msgid "Partner"
+msgstr ""
+
+#. module: ssi_promotion
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code__company_partner_id
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__company_partner_id
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_recognition__company_partner_id
+msgid ""
+"Partner (res.partner) linked to the document's company\n"
+"\n"
+"* Automatically follows 'company_id.partner_id'.\n"
+"* Used for reporting/printing documents that require the company-level\n"
+"  partner instead of the responsible user's partner."
 msgstr ""
 
 #. module: ssi_promotion
@@ -2443,6 +2463,18 @@ msgid ""
 " the Draft usage that is already there, instead of creating a second one. "
 "Derived from the selected 'Promotion Code', and editable -- a referrer can "
 "also redeem somebody else's code."
+msgstr ""
+
+#. module: ssi_promotion
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code__state
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__state
+#: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_recognition__state
+msgid ""
+"Workflow status of the document\n"
+"\n"
+"* 'draft' is the only base state provided by this mixin.\n"
+"* Other states (e.g. confirmed, done, cancel) are added by derivative mixin\n"
+"  modules (such as confirm/done/cancel mixins) via 'selection_add'."
 msgstr ""
 
 #. module: ssi_promotion
