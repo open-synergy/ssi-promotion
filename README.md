@@ -17,7 +17,7 @@ Available addons
 ----------------
 addon | version | maintainers | summary
 --- | --- | --- | ---
-[ssi_promotion](ssi_promotion/) | 14.0.1.18.1 |  | Promotion
+[ssi_promotion](ssi_promotion/) | 14.0.1.18.2 |  | Promotion
 [ssi_promotion_operating_unit](ssi_promotion_operating_unit/) | 14.0.1.2.1 |  | Promotion + Operating Unit
 
 [//]: # (end addons)
