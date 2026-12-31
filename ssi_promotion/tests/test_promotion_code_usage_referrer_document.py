@@ -18,3 +18,7 @@ class TestPromotionCodeUsageReferrerDocument(YamlTransactionCase):
         disallowed model scenarios.
         """
         self.run_yaml_scenario("test_data_promotion_code_usage_referrer_document.yaml")
+
+    def test_promotion_code_usage_referrer_python(self):
+        """Run the referrer discount Python rule scenarios."""
+        self.run_yaml_scenario("test_data_promotion_code_usage_referrer_python.yaml")

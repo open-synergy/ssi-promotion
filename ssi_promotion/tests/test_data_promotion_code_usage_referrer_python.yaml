@@ -1,0 +1,327 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+#
+# Referrer discount Python rule: it can read the referrer's own reference
+# document and is recomputed when the code's usage count grows
+# (open-synergy/ssi-promotion#87).
+
+options:
+  auto_refresh: true
+
+scenarios:
+  - name: "Referrer Python rule reads the referrer reference document"
+    steps:
+      - step: "Get revenue account type"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "acc_type"
+      - step: "Create income account"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account"
+        values:
+          code: "REFPY-S1-INC"
+          name: "Referrer Python Document Income"
+          user_type_id: "REC: acc_type.id"
+      - step: "Create sales journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Referrer Python Document Journal"
+          code: "RPYS1"
+          type: "sale"
+      - step: "Create discount product"
+        action: "create"
+        model: "product.product"
+        save_as: "product"
+        values:
+          name: "Referrer Python Document Product"
+          type: "service"
+          property_account_income_id: "REC: income_account.id"
+      - step: "Create customer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "customer"
+        values:
+          name: "Referrer Python Document Customer"
+      - step: "Create referrer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "referrer"
+        values:
+          name: "Referrer Python Document Referrer"
+      - step: "Find account.move model"
+        action: "search"
+        model: "ir.model"
+        domain: [["model", "=", "account.move"]]
+        save_as: "account_move_model"
+        limit: 1
+        expect_count: 1
+      - step: "Create promotion type"
+        action: "create"
+        model: "promotion_type"
+        save_as: "ptype"
+        values:
+          name: "Referrer Python Document Type"
+          code: "/"
+          discount_usage_id:
+            "REF: ssi_product_usage_account_type.product_usage_type_income"
+          account_id: "REC: income_account.id"
+          journal_id: "REC: journal.id"
+          product_id: "REC: product.id"
+          usage_limit: 10
+          allowed_model_ids:
+            - - 6
+              - 0
+              - - "REC: account_move_model.id"
+          discount_type: "fixed"
+          discount_amount: 50000.0
+          referrer_discount_type: "python"
+          referrer_discount_python_code:
+            "result = 150000.0 if referrer_reference_document else 0.0"
+      - step: "Create promotion code owned by the referrer"
+        action: "create"
+        model: "promotion_code"
+        save_as: "code"
+        values:
+          name: "REFPY-S1-001"
+          type_id: "REC: ptype.id"
+          partner_id: "REC: referrer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm promotion code"
+        action: "call"
+        target: "code"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve promotion code"
+        action: "call"
+        target: "code"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Create the referrer's own invoice"
+        action: "create"
+        model: "account.move"
+        save_as: "referrer_invoice"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: referrer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 500000.0
+                name: "Referrer Python Invoice Line"
+                account_id: "REC: income_account.id"
+      - step: "Create usage_with"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_with"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+          referrer_document_reference:
+            "EVAL: 'account.move,%d' % registry['referrer_invoice'].id"
+      - step: "The rule saw the referrer document"
+        action: "assert"
+        target: "usage_with"
+        refresh: true
+        asserts:
+          referrer_discount_amount:
+            type: "value"
+            expected: 150000.0
+      - step: "Create usage_without"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_without"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Without a referrer document nothing is granted"
+        action: "assert"
+        target: "usage_without"
+        refresh: true
+        asserts:
+          referrer_discount_amount:
+            type: "value"
+            expected: 0.0
+
+  - name: "Referrer Python rule is recomputed when usage count grows"
+    steps:
+      - step: "Get revenue account type"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "acc_type"
+      - step: "Create income account"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account"
+        values:
+          code: "REFPY-S2-INC"
+          name: "Referrer Python Progressive Income"
+          user_type_id: "REC: acc_type.id"
+      - step: "Create sales journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Referrer Python Progressive Journal"
+          code: "RPYS2"
+          type: "sale"
+      - step: "Create discount product"
+        action: "create"
+        model: "product.product"
+        save_as: "product"
+        values:
+          name: "Referrer Python Progressive Product"
+          type: "service"
+          property_account_income_id: "REC: income_account.id"
+      - step: "Create customer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "customer"
+        values:
+          name: "Referrer Python Progressive Customer"
+      - step: "Create referrer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "referrer"
+        values:
+          name: "Referrer Python Progressive Referrer"
+      - step: "Find account.move model"
+        action: "search"
+        model: "ir.model"
+        domain: [["model", "=", "account.move"]]
+        save_as: "account_move_model"
+        limit: 1
+        expect_count: 1
+      - step: "Create promotion type"
+        action: "create"
+        model: "promotion_type"
+        save_as: "ptype"
+        values:
+          name: "Referrer Python Progressive Type"
+          code: "/"
+          discount_usage_id:
+            "REF: ssi_product_usage_account_type.product_usage_type_income"
+          account_id: "REC: income_account.id"
+          journal_id: "REC: journal.id"
+          product_id: "REC: product.id"
+          usage_limit: 10
+          allowed_model_ids:
+            - - 6
+              - 0
+              - - "REC: account_move_model.id"
+          discount_type: "fixed"
+          discount_amount: 50000.0
+          referrer_discount_type: "python"
+          referrer_discount_python_code:
+            "result = 150000.0 * promotion_code.usage_count"
+      - step: "Create promotion code owned by the referrer"
+        action: "create"
+        model: "promotion_code"
+        save_as: "code"
+        values:
+          name: "REFPY-S2-001"
+          type_id: "REC: ptype.id"
+          partner_id: "REC: referrer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm promotion code"
+        action: "call"
+        target: "code"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve promotion code"
+        action: "call"
+        target: "code"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Create usage_first"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_first"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm usage_first"
+        action: "call"
+        target: "usage_first"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve usage_first"
+        action: "call"
+        target: "usage_first"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "One open usage counted"
+        action: "assert"
+        target: "usage_first"
+        refresh: true
+        asserts:
+          referrer_discount_amount:
+            type: "value"
+            expected: 150000.0
+      - step: "Create usage_second"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_second"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm usage_second"
+        action: "call"
+        target: "usage_second"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve usage_second"
+        action: "call"
+        target: "usage_second"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "The first usage was recomputed"
+        action: "assert"
+        target: "usage_first"
+        refresh: true
+        asserts:
+          referrer_discount_amount:
+            type: "value"
+            expected: 300000.0

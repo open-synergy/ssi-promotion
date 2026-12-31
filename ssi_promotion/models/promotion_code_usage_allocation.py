@@ -4,6 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 
 
 class PromotionCodeUsageAllocation(models.Model):
@@ -155,6 +156,56 @@ class PromotionCodeUsageAllocation(models.Model):
         "Item' on this row's own form/tree view -- never displayed.",
     )
 
+    def name_get(self):
+        """Compose the name shown when a row is picked from a Many2one.
+
+        :return: list of ``(id, "<usage number> - <source> - <journal
+            entry number>")``, with ``/`` standing in for a missing
+            number
+        """
+        result = []
+        for record in self:
+            sources = dict(record._fields["source"]._description_selection(record.env))
+            name = "%s - %s - %s" % (
+                record.usage_id.name or "/",
+                sources.get(record.source, ""),
+                record.move_line_id.move_id.name or "/",
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search rows by their usage number or journal entry number.
+
+        :param name: the text typed by the user
+        :param args: extra domain to apply on top of the text search
+        :param operator: comparison operator for the text search
+        :param limit: maximum number of rows returned
+        :param name_get_uid: user whose access rights apply
+        :return: ids of the matching rows
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("usage_id.name", operator, name),
+            ("move_line_id.move_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
+
     @api.depends("partial_reconcile_id.amount")
     def _compute_amount_reconciled(self):
         """Compute the amount actually reconciled by this row.
@@ -209,19 +260,24 @@ class PromotionCodeUsageAllocation(models.Model):
         """
         for record in self:
             if not record._check_move_line_unique_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set journal item on promotion code usage allocation
 Database ID: %s
 Problem: Journal item '%s' is already allocated under Source '%s' \
 for this usage
 Solution: Choose a different journal item, or remove the duplicate \
 allocation row
-""" % (
-                    record.id,
-                    record.move_line_id.display_name,
-                    record.source,
+"""
+                    )
+                    % (
+                        record.id,
+                        record.move_line_id.display_name,
+                        record.source,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_move_line_unique_condition(self):
         """Check no sibling row duplicates this row's own key.
@@ -237,6 +293,72 @@ allocation row
             ("move_line_id", "=", self.move_line_id.id),
         ]
         return self.search_count(domain) == 0
+
+    @api.constrains(
+        "usage_id",
+        "move_line_id",
+        "source",
+    )
+    def _check_move_line_not_taken_by_other_usage(self):
+        """Reject a 'Journal Item' already allocated by another usage.
+
+        A journal item can only be allocated by one usage that is
+        still alive, whatever 'Source' either row carries: a second
+        usage would otherwise only fail when it is opened, once the
+        first one has consumed the residual amount.
+
+        :raises ValidationError: when a row of another usage, whose
+            'Status' is neither 'Cancelled' nor 'Rejected', already
+            targets the same 'Journal Item'
+        """
+        for record in self:
+            if not record._check_move_line_not_taken_by_other_usage_condition():
+                owner = record._get_other_usage_allocations()[:1].usage_id
+                error_message = (
+                    _(
+                        """
+Context: Set journal item on promotion code usage allocation
+Database ID: %s
+Problem: Journal item '%s' is already allocated by usage '%s'
+Solution: Choose a different journal item, or cancel or reject usage '%s' \
+first
+"""
+                    )
+                    % (
+                        record.id,
+                        record.move_line_id.display_name,
+                        owner.display_name,
+                        owner.display_name,
+                    )
+                )
+                raise ValidationError(error_message)
+
+    def _check_move_line_not_taken_by_other_usage_condition(self):
+        """Check no other living usage holds this row's 'Journal Item'.
+
+        :return: ``True`` when no row of another usage that is neither
+            cancelled nor rejected targets the same 'Journal Item'
+        """
+        self.ensure_one()
+        return not self._get_other_usage_allocations()
+
+    def _get_other_usage_allocations(self):
+        """Find rows of other living usages on this row's 'Journal Item'.
+
+        Searched with ``sudo`` because one journal item can only be
+        consumed once, whether or not the current user may see the
+        usage that holds it.
+
+        :return: ``promotion_code_usage_allocation`` records of other
+            usages that are neither cancelled nor rejected
+        """
+        self.ensure_one()
+        domain = [
+            ("usage_id", "!=", self.usage_id.id),
+            ("move_line_id", "=", self.move_line_id.id),
+            ("usage_id.state", "not in", ["cancel", "reject"]),
+        ]
+        return self.sudo().search(domain)
 
     @api.constrains(
         "usage_id",
@@ -264,7 +386,9 @@ allocation row
         """
         for record in self:
             if not record._check_move_line_promotion_object_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set journal item on promotion code usage allocation
 Database ID: %s
 Problem: Journal item '%s' is not an eligible journal item of \
@@ -272,12 +396,15 @@ reference document '%s'
 Solution: Choose a journal item returned by the reference \
 document's own '_get_promotion_move_lines' (reconcilable account, \
 posted move, positive residual)
-""" % (
-                    record.id,
-                    record.move_line_id.display_name,
-                    record._get_promotion_object_reference().display_name,
+"""
+                    )
+                    % (
+                        record.id,
+                        record.move_line_id.display_name,
+                        record._get_promotion_object_reference().display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _get_promotion_object_reference(self):
         """Resolve the reference document this row is measured

@@ -568,6 +568,7 @@ class PromotionCodeUsage(models.Model):
         "promotion_code_id.referrer_discount_type",
         "promotion_code_id.referrer_discount_amount",
         "promotion_code_id.referrer_discount_percentage",
+        "promotion_code_id.usage_count",
         "discount_amount",
         "document_reference",
         "referrer_document_reference",
@@ -627,11 +628,11 @@ class PromotionCodeUsage(models.Model):
 
         Runs ``type_id.referrer_discount_python_code`` with the
         localdict from ``_get_localdict`` (``promotion_code``,
-        ``promotion_type``, ``reference_document``, plus the base
-        variables provided by ``mixin.localdict``) -- the very same
-        context the voucher user's own code gets, with no referrer
-        specific variable added. The code is expected to assign the
-        referrer's discount amount to a ``result`` variable.
+        ``promotion_type``, ``reference_document``,
+        ``referrer_reference_document``, plus the base variables
+        provided by ``mixin.localdict``). The code is expected to
+        assign the referrer's discount amount to a ``result``
+        variable.
 
         :return: ``localdict["result"]``, or ``0.0`` when the code
             does not set it
@@ -646,9 +647,12 @@ class PromotionCodeUsage(models.Model):
         """Build the safe-eval context for this usage's Python code.
 
         Extends ``_get_default_localdict`` (``mixin.localdict``) with
-        ``promotion_code``, ``promotion_type``, and
-        ``reference_document``, shared by the discount and validity
-        Python code fields.
+        ``promotion_code``, ``promotion_type``, ``reference_document``,
+        and ``referrer_reference_document``, shared by the discount and
+        validity Python code fields. ``referrer_reference_document``
+        is the raw 'Referrer Reference Document', without falling back
+        to 'Reference Document', so a rule can tell "no referrer
+        document" apart from "same document as the customer".
 
         :return: dict passed as ``localdict`` to ``safe_eval``
         """
@@ -659,6 +663,7 @@ class PromotionCodeUsage(models.Model):
                 "promotion_code": self.promotion_code_id,
                 "promotion_type": self.promotion_code_id.type_id,
                 "reference_document": self.document_reference,
+                "referrer_reference_document": self.referrer_document_reference,
             }
         )
         return localdict
@@ -961,19 +966,24 @@ class PromotionCodeUsage(models.Model):
                 if record._check_document_reference_model_condition(referrer=referrer):
                     continue
                 document = record._get_document_reference(referrer=referrer)
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set reference document on promotion code usage
 Database ID: %s
 Problem: Model '%s' of '%s' is not allowed by promotion type '%s'
 Solution: Choose a document whose model is listed in the promotion type's \
 Allowed Reference Models, or update that configuration
-""" % (
-                    record.id,
-                    document._name,
-                    record._get_document_reference_label(referrer=referrer),
-                    record.type_id.display_name,
+"""
+                    )
+                    % (
+                        record.id,
+                        document._name,
+                        record._get_document_reference_label(referrer=referrer),
+                        record.type_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _get_document_reference_label(self, referrer=False):
         """Resolve the user-facing label of one side's document field.
@@ -1017,16 +1027,19 @@ Allowed Reference Models, or update that configuration
         """
         for record in self:
             if not record._check_deferred_account_required_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set recognition method on promotion code usage
 Database ID: %s
 Problem: Recognition Method is 'Deferred' but Deferred Account is empty
 Solution: Set 'Deferred Account' on this usage, or on its promotion \
 type so it defaults automatically
-""" % (
-                    record.id,
+"""
+                    )
+                    % (record.id,)
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_deferred_account_required_condition(self):
         """Check whether Deferred Account is set when required.
@@ -1057,17 +1070,20 @@ type so it defaults automatically
         """
         for record in self:
             if not record._check_referrer_deferred_account_required_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set referrer recognition method on promotion code usage
 Database ID: %s
 Problem: Referrer Recognition Method is 'Deferred' but Referrer Deferred \
 Account is empty
 Solution: Set 'Referrer Deferred Account' on this usage, or on its \
 promotion type so it defaults automatically
-""" % (
-                    record.id,
+"""
+                    )
+                    % (record.id,)
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_referrer_deferred_account_required_condition(self):
         """Check whether Referrer Deferred Account is set when required.
@@ -1098,18 +1114,23 @@ promotion type so it defaults automatically
         """
         for record in self:
             if not record._check_recognition_date_not_before_date_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set recognition date on promotion code usage
 Database ID: %s
 Problem: Recognition Date (%s) is earlier than Usage Date (%s) while \
 Recognition Method is 'Deferred'
 Solution: Set 'Recognition Date' to a date on or after 'Usage Date'
-""" % (
-                    record.id,
-                    record.recognition_date,
-                    record.date,
+"""
+                    )
+                    % (
+                        record.id,
+                        record.recognition_date,
+                        record.date,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_recognition_date_not_before_date_condition(self):
         """Check whether Recognition Date respects Usage Date.
@@ -1144,19 +1165,24 @@ Solution: Set 'Recognition Date' to a date on or after 'Usage Date'
         """
         for record in self:
             if not record._check_referrer_recognition_date_not_before_date_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Set referrer recognition date on promotion code usage
 Database ID: %s
 Problem: Referrer Recognition Date (%s) is earlier than Usage Date (%s) \
 while Referrer Recognition Method is 'Deferred'
 Solution: Set 'Referrer Recognition Date' to a date on or after 'Usage \
 Date'
-""" % (
-                    record.id,
-                    record.referrer_recognition_date,
-                    record.date,
+"""
+                    )
+                    % (
+                        record.id,
+                        record.referrer_recognition_date,
+                        record.date,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_referrer_recognition_date_not_before_date_condition(self):
         """Check whether Referrer Recognition Date respects Usage Date.
@@ -1250,17 +1276,22 @@ Date'
         :raises UserError: when ``_check_validity`` returns falsy
         """
         if not self._check_validity():
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Confirm promotion code usage
 Database ID: %s
 Problem: Usage does not satisfy the promotion type's validity rules
 Solution: Check the usage limit, validity period, and validity Python \
 code configured on promotion type '%s'
-""" % (
-                self.id,
-                self.type_id.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    self.type_id.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     # K1. Populate Allocation (button, inline action)
     def action_populate_allocation(self):
@@ -1354,57 +1385,71 @@ code configured on promotion type '%s'
         """
         self.ensure_one()
         if self.state != "draft":
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Populate allocation from reference document
 Database ID: %s
 Problem: Status is not 'Draft'
 Solution: Only a Draft usage can populate its own 'Allocations'
-""" % (
-                self.id,
+"""
+                )
+                % (self.id,)
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if not self.document_reference and not self.referrer_document_reference:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Populate allocation from reference document
 Database ID: %s
 Problem: Both 'Reference Document' and 'Referrer Reference Document' are empty
 Solution: Set at least one of them before populating 'Allocations'
-""" % (
-                self.id,
+"""
+                )
+                % (self.id,)
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         move_lines = self.env["account.move.line"]
         for referrer in (False, True):
             document = self._get_document_reference(referrer=referrer)
             if not document:
                 continue
             if "promotion_usage_ids" not in document._fields:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Populate allocation from reference document
 Database ID: %s
 Problem: Model '%s' of '%s' does not support automatic allocation (it does \
 not carry mixin.promotion_object)
 Solution: Choose a reference document whose model inherits \
 mixin.promotion_object, or add rows to 'Allocations' manually
-""" % (
-                    self.id,
-                    document._name,
-                    self._get_document_reference_label(referrer=referrer),
+"""
+                    )
+                    % (
+                        self.id,
+                        document._name,
+                        self._get_document_reference_label(referrer=referrer),
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
             move_lines |= document._get_promotion_move_lines()
         if not move_lines:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Populate allocation from reference document
 Database ID: %s
 Problem: No reference document of this usage has an eligible journal item to \
 allocate (reconcilable account, posted move, positive residual)
 Solution: Post the reference document(s), or wait until they have an \
 outstanding receivable balance
-""" % (
-                self.id,
+"""
+                )
+                % (self.id,)
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     # K2. Allocation Check (pre-open hook)
     @ssi_decorator.pre_open_action()
@@ -1456,20 +1501,27 @@ outstanding receivable balance
         self.ensure_one()
         move_line = line.move_line_id
         if not move_line.account_id.reconcile:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' is on an account that \
 does not allow reconciliation
 Solution: Choose a journal item whose account has 'Allow Reconciliation' \
 enabled
-""" % (
-                self.id,
-                move_line.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if move_line.account_id not in line.allowed_account_ids:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' is on account '%s', which \
@@ -1477,78 +1529,104 @@ is not allowed by this usage's own promotion type '%s'
 Solution: Choose a journal item whose account is allowed by the promotion \
 type's own 'Allocation Account' configuration, or update that \
 configuration
-""" % (
-                self.id,
-                move_line.display_name,
-                move_line.account_id.display_name,
-                self.type_id.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                    move_line.account_id.display_name,
+                    self.type_id.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if move_line.parent_state != "posted":
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' belongs to a journal \
 entry that is not posted
 Solution: Choose a journal item from a posted journal entry, or post \
 the journal entry first
-""" % (
-                self.id,
-                move_line.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if move_line.reconciled or not (move_line.amount_residual > 0):
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' has no positive \
 residual amount left to reconcile
 Solution: Choose a journal item that still has an outstanding \
 residual amount
-""" % (
-                self.id,
-                move_line.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if move_line.currency_id != move_line.company_currency_id:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' is denominated in a \
 foreign currency, which this feature does not support
 Solution: Choose a journal item posted in the company currency
-""" % (
-                self.id,
-                move_line.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if line.source == "referrer" and not self.promotion_code_id.partner_id:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own 'Source' is 'Referrer' but this usage's \
 own promotion code has no referrer
 Solution: Change the row's 'Source' to 'Voucher User', or set a \
 referrer on the promotion code
-""" % (
-                self.id,
+"""
+                )
+                % (self.id,)
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         expected_partner = self._get_allocation_expected_partner(line.source)
         if not expected_partner or move_line.partner_id != expected_partner:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation row's own journal item '%s' does not belong to the \
 expected source partner
 Solution: Choose a journal item whose partner matches the '%s' source \
 for this usage
-""" % (
-                self.id,
-                move_line.display_name,
-                line.source,
+"""
+                )
+                % (
+                    self.id,
+                    move_line.display_name,
+                    line.source,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def _check_allocation_account_per_source(self):
         """Require every allocation row of one 'Source' to share one
@@ -1569,19 +1647,24 @@ for this usage
             )
             accounts = lines.mapped("move_line_id.account_id")
             if len(accounts) > 1:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation rows under Source '%s' target journal items on more \
 than one account (%s)
 Solution: Make every allocation row of that Source point to journal \
 items sharing the same account
-""" % (
-                    self.id,
-                    source,
-                    ", ".join(accounts.mapped("display_name")),
+"""
+                    )
+                    % (
+                        self.id,
+                        source,
+                        ", ".join(accounts.mapped("display_name")),
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
 
     def _get_allocation_account(self, source):
         """Resolve the account this side's own allocation rows share.
@@ -1675,7 +1758,9 @@ items sharing the same account
             >= 0
         ):
             return
-        error_message = """
+        error_message = (
+            _(
+                """
 Context: Open promotion code usage
 Database ID: %s
 Problem: Allocation rows under Source '%s' only offer %s of residual \
@@ -1683,14 +1768,17 @@ amount, which is less than that side's own discount amount of %s
 Solution: Add allocation rows under Source '%s' until their total \
 residual amount covers that side's own discount amount, or allocate \
 journal items that still carry a larger residual amount
-""" % (
-            self.id,
-            self._get_allocation_source_label(source),
-            amount_available,
-            discount_amount,
-            self._get_allocation_source_label(source),
+"""
+            )
+            % (
+                self.id,
+                self._get_allocation_source_label(source),
+                amount_available,
+                discount_amount,
+                self._get_allocation_source_label(source),
+            )
         )
-        raise UserError(_(error_message))
+        raise UserError(error_message)
 
     def _get_allocation_discount_amount(self, source):
         """Resolve the discount amount one 'Source' has to absorb.
@@ -1954,30 +2042,40 @@ journal items that still carry a larger residual amount
             else promotion_type.journal_id
         )
         if not journal:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Create accounting entry from promotion code usage
 Database ID: %s
 Problem: Promotion type '%s' does not have a Journal configured
 Solution: Set 'Discount Journal' (or 'Referrer Discount Journal') on the \
 promotion type
-""" % (
-                self.id,
-                promotion_type.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    promotion_type.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if not self._get_discount_account(referrer=referrer):
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Create accounting entry from promotion code usage
 Database ID: %s
 Problem: Promotion type '%s' does not have a Discount Account configured
 Solution: Set 'Discount Account' (and the 'Discount Product' income \
 account fallback) on the promotion type, or 'Deferred Account' while \
 'Recognition Method' is Deferred
-""" % (
-                self.id,
-                promotion_type.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    promotion_type.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def _get_move_partner(self, referrer=False):
         """Resolve the partner one side of the journal entry belongs to.

@@ -1,6 +1,6 @@
 # Create Promotion Code Usage
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage`
 >
@@ -32,10 +32,14 @@
    - **Reference Document**: Optional. Select the document (e.g. a sale order or an
      invoice) this usage is attached to. The chosen document's model must be listed in
      **Promotion Code**'s own Promotion Type's Allowed Reference Models.
-4. Open the **Discount & Accounting Entry** tab to review the values automatically
-   computed once **Promotion Code** is selected:
+4. Review the values automatically computed once **Promotion Code** is selected — on the
+   **Discount** tab:
+
    - **Discount Amount**: Automatically computed from **Promotion Code**'s own discount
      rule.
+
+   On the **Accounting** tab:
+
    - **Recognition Method**: Automatically filled from **Promotion Code**'s own
      Promotion Type. Change if needed.
    - **Recognition Date**: Automatically filled from **Usage Date**. Change if needed.
@@ -46,9 +50,11 @@
    - **Recognition Journal**: Shown only when **Recognition Method** is **Deferred**.
      Automatically filled from **Promotion Code**'s own Promotion Type once **Promotion
      Code** is selected. Change if needed.
+
 5. Optional: open the **Allocation** tab to list receivable journal items this usage's
    own accounting entry should be reconciled against once approved. Two ways to fill it
    in:
+
    - Click **Populate Allocation** to fill it automatically from **Reference
      Document**'s own outstanding receivable journal item(s) (skipping any journal item
      already listed). This only works while **Reference Document** is set to a document
@@ -64,6 +70,10 @@
        reduce.
      - **Sequence**: Order this row is consumed in among rows sharing the same
        **Source**. Defaults to 5.
+
+   A row is rejected when its **Journal Item** is already allocated by another usage
+   that is not **Cancelled** or **Rejected**.
+
 6. Click **Save**.
 
 ## Post-Condition

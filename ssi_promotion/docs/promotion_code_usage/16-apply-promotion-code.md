@@ -1,6 +1,6 @@
 # Apply Promotion Code
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage` (wizard `apply_promotion_code`, action
 > `action_apply_promotion_code`)
@@ -50,3 +50,5 @@
   this invoice, and its own Allocations gains that invoice's own eligible receivable
   journal item with Source **Referrer**. The wizard refuses when no such Draft usage
   exists, and when more than one does.
+- With either Side, the wizard is rejected when the invoice's own receivable journal
+  item is already allocated by another usage that is not **Cancelled** or **Rejected**.

@@ -236,19 +236,24 @@ class PromotionCodeUsageRecognition(models.Model):
                 )
                 > 0
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure recognition amount
 Database ID: %s
 Problem: Total Done Recognition amount %s exceeds the usage's own Amount To Recognize %s
 Solution: Lower this document's own Amount so the total stays within Amount To Recognize
-""" % (
-                    record._description,
-                    record.id,
-                    total_recognized,
-                    usage.amount_to_recognize,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        total_recognized,
+                        usage.amount_to_recognize,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("date")
     def _check_date_not_before_usage(self):
@@ -263,19 +268,24 @@ Solution: Lower this document's own Amount so the total stays within Amount To R
                 and record.usage_id.date
                 and (record.date < record.usage_id.date)
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure recognition date
 Database ID: %s
 Problem: Date %s is earlier than the usage's own Usage Date %s
 Solution: Select a Date on or after the usage's own Usage Date
-""" % (
-                    record._description,
-                    record.id,
-                    record.date,
-                    record.usage_id.date,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.date,
+                        record.usage_id.date,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("usage_id")
     def _check_usage_recognition_method_deferred(self):
@@ -293,7 +303,9 @@ Solution: Select a Date on or after the usage's own Usage Date
         """
         for record in self:
             if record.usage_id and not record._get_deferred_line_types():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Select usage to recognize
 Database ID: %s
@@ -301,12 +313,15 @@ Problem: Usage '%s' has no deferred side: neither its own Recognition \
 Method nor its Referrer Recognition Method is 'Deferred'
 Solution: Select a usage whose own Recognition Method, or whose Referrer \
 Recognition Method, is 'Deferred'
-""" % (
-                    record._description,
-                    record.id,
-                    record.usage_id.display_name,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.usage_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @ssi_decorator.post_done_action()
     def _10_create_accounting_entry(self):
@@ -428,7 +443,9 @@ Recognition Method, is 'Deferred'
         Line = self.env["promotion_code_usage_recognition_line"]
         line_types = self._get_deferred_line_types()
         if not line_types:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Create recognition accounting entry
 Database ID: %s
@@ -436,12 +453,15 @@ Problem: Usage '%s' has no deferred side left to release: neither its own \
 Recognition Method nor its Referrer Recognition Method is 'Deferred'
 Solution: Cancel this document, or set 'Recognition Method' (or 'Referrer \
 Recognition Method') on the usage back to 'Deferred'
-""" % (
-                self._description,
-                self.id,
-                self.usage_id.display_name,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                    self.usage_id.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         precision = self.company_currency_id.decimal_places
         amounts = [
             float_round(
