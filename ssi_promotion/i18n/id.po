@@ -7,12 +7,116 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-promotion-14/"
+"ssi_promotion/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"Language: id\n"
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/wizards/apply_promotion_code.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Apply promotion code\n"
+"Database ID: %s\n"
+"Problem: %s\n"
+"Solution: Satisfy the rule written in the 'Apply Check Python Code' of "
+"promotion type '%s', or update that configuration\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/wizards/apply_promotion_code.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Apply promotion code\n"
+"Database ID: %s\n"
+"Problem: %s Draft usages of promotion code '%s' are waiting for a referrer "
+"reference document: %s\n"
+"Solution: Open the usage this document belongs to and fill in its own "
+"'Referrer Reference Document' there -- this wizard does not guess which one "
+"is meant\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/wizards/apply_promotion_code.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Apply promotion code\n"
+"Database ID: %s\n"
+"Problem: No Draft usage of promotion code '%s' is waiting for a referrer "
+"reference document\n"
+"Solution: Apply this promotion code to the voucher user's own document "
+"first, and leave the resulting usage in 'Draft' -- the referrer's own side "
+"can only be attached before the usage is opened\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/wizards/apply_promotion_code.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Apply promotion code\n"
+"Database ID: %s\n"
+"Problem: The document this wizard was opened from does not support promotion "
+"codes (its own model does not carry mixin.promotion_object)\n"
+"Solution: Open this wizard from a document whose own model inherits "
+"mixin.promotion_object\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/wizards/apply_promotion_code.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Apply promotion code\n"
+"Database ID: %s\n"
+"Problem: The promotion type of promotion code '%s' does not allow reference "
+"document model '%s'\n"
+"Solution: Choose a promotion code whose own promotion type's Allowed "
+"Reference Models includes '%s', or update that configuration\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Confirm promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Usage does not satisfy the promotion type's validity rules\n"
+"Solution: Check the usage limit, validity period, and validity Python code "
+"configured on promotion type '%s'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Create accounting entry from promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Promotion type '%s' does not have a Discount Account configured\n"
+"Solution: Set 'Discount Account' (and the 'Discount Product' income account "
+"fallback) on the promotion type, or 'Deferred Account' while 'Recognition "
+"Method' is Deferred\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Create accounting entry from promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Promotion type '%s' does not have a Journal configured\n"
+"Solution: Set 'Discount Journal' (or 'Referrer Discount Journal') on the "
+"promotion type\n"
+msgstr ""
 
 #. module: ssi_promotion
 #: code:addons/ssi_promotion/wizards/create_due_promotion_recognition.py:0
@@ -23,6 +127,327 @@ msgid ""
 "Database ID: %s\n"
 "Problem: No Usage is due for recognition as of the selected Date\n"
 "Solution: Pick a later Date, or check the usages' own Recognition Date\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own 'Source' is 'Referrer' but this usage's own "
+"promotion code has no referrer\n"
+"Solution: Change the row's 'Source' to 'Voucher User', or set a referrer on "
+"the promotion code\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' belongs to a journal entry "
+"that is not posted\n"
+"Solution: Choose a journal item from a posted journal entry, or post the "
+"journal entry first\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' does not belong to the "
+"expected source partner\n"
+"Solution: Choose a journal item whose partner matches the '%s' source for "
+"this usage\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' has no positive residual "
+"amount left to reconcile\n"
+"Solution: Choose a journal item that still has an outstanding residual "
+"amount\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' is denominated in a foreign "
+"currency, which this feature does not support\n"
+"Solution: Choose a journal item posted in the company currency\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' is on account '%s', which is "
+"not allowed by this usage's own promotion type '%s'\n"
+"Solution: Choose a journal item whose account is allowed by the promotion "
+"type's own 'Allocation Account' configuration, or update that configuration\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation row's own journal item '%s' is on an account that does "
+"not allow reconciliation\n"
+"Solution: Choose a journal item whose account has 'Allow Reconciliation' "
+"enabled\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation rows under Source '%s' only offer %s of residual amount, "
+"which is less than that side's own discount amount of %s\n"
+"Solution: Add allocation rows under Source '%s' until their total residual "
+"amount covers that side's own discount amount, or allocate journal items "
+"that still carry a larger residual amount\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Open promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Allocation rows under Source '%s' target journal items on more than "
+"one account (%s)\n"
+"Solution: Make every allocation row of that Source point to journal items "
+"sharing the same account\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate allocation from reference document\n"
+"Database ID: %s\n"
+"Problem: Both 'Reference Document' and 'Referrer Reference Document' are "
+"empty\n"
+"Solution: Set at least one of them before populating 'Allocations'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate allocation from reference document\n"
+"Database ID: %s\n"
+"Problem: Model '%s' of '%s' does not support automatic allocation (it does "
+"not carry mixin.promotion_object)\n"
+"Solution: Choose a reference document whose model inherits "
+"mixin.promotion_object, or add rows to 'Allocations' manually\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate allocation from reference document\n"
+"Database ID: %s\n"
+"Problem: No reference document of this usage has an eligible journal item to "
+"allocate (reconcilable account, posted move, positive residual)\n"
+"Solution: Post the reference document(s), or wait until they have an "
+"outstanding receivable balance\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Populate allocation from reference document\n"
+"Database ID: %s\n"
+"Problem: Status is not 'Draft'\n"
+"Solution: Only a Draft usage can populate its own 'Allocations'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set journal item on promotion code usage allocation\n"
+"Database ID: %s\n"
+"Problem: Journal item '%s' is already allocated by usage '%s'\n"
+"Solution: Choose a different journal item, or cancel or reject usage '%s' "
+"first\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set journal item on promotion code usage allocation\n"
+"Database ID: %s\n"
+"Problem: Journal item '%s' is already allocated under Source '%s' for this "
+"usage\n"
+"Solution: Choose a different journal item, or remove the duplicate "
+"allocation row\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set journal item on promotion code usage allocation\n"
+"Database ID: %s\n"
+"Problem: Journal item '%s' is not an eligible journal item of reference "
+"document '%s'\n"
+"Solution: Choose a journal item returned by the reference document's own "
+"'_get_promotion_move_lines' (reconcilable account, posted move, positive "
+"residual)\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set recognition date on promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Recognition Date (%s) is earlier than Usage Date (%s) while "
+"Recognition Method is 'Deferred'\n"
+"Solution: Set 'Recognition Date' to a date on or after 'Usage Date'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set recognition method on promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Recognition Method is 'Deferred' but Deferred Account is empty\n"
+"Solution: Set 'Deferred Account' on this usage, or on its promotion type so "
+"it defaults automatically\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set reference document on promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Model '%s' of '%s' is not allowed by promotion type '%s'\n"
+"Solution: Choose a document whose model is listed in the promotion type's "
+"Allowed Reference Models, or update that configuration\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set referrer recognition date on promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Referrer Recognition Date (%s) is earlier than Usage Date (%s) "
+"while Referrer Recognition Method is 'Deferred'\n"
+"Solution: Set 'Referrer Recognition Date' to a date on or after 'Usage "
+"Date'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Set referrer recognition method on promotion code usage\n"
+"Database ID: %s\n"
+"Problem: Referrer Recognition Method is 'Deferred' but Referrer Deferred "
+"Account is empty\n"
+"Solution: Set 'Referrer Deferred Account' on this usage, or on its promotion "
+"type so it defaults automatically\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition amount\n"
+"Database ID: %s\n"
+"Problem: Total Done Recognition amount %s exceeds the usage's own Amount To "
+"Recognize %s\n"
+"Solution: Lower this document's own Amount so the total stays within Amount "
+"To Recognize\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition date\n"
+"Database ID: %s\n"
+"Problem: Date %s is earlier than the usage's own Usage Date %s\n"
+"Solution: Select a Date on or after the usage's own Usage Date\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Create recognition accounting entry\n"
+"Database ID: %s\n"
+"Problem: Usage '%s' has no deferred side left to release: neither its own "
+"Recognition Method nor its Referrer Recognition Method is 'Deferred'\n"
+"Solution: Cancel this document, or set 'Recognition Method' (or 'Referrer "
+"Recognition Method') on the usage back to 'Deferred'\n"
+msgstr ""
+
+#. module: ssi_promotion
+#: code:addons/ssi_promotion/models/promotion_code_usage_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Select usage to recognize\n"
+"Database ID: %s\n"
+"Problem: Usage '%s' has no deferred side: neither its own Recognition Method "
+"nor its Referrer Recognition Method is 'Deferred'\n"
+"Solution: Select a usage whose own Recognition Method, or whose Referrer "
+"Recognition Method, is 'Deferred'\n"
 msgstr ""
 
 #. module: ssi_promotion
@@ -94,15 +519,21 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__referrer_deferred_account_id
 msgid ""
-"Account debited on the referrer journal entry line of a promotion_code_usage"
-" of this type instead of its Final Account, while that usage's own 'Referrer"
-" Recognition Method' is set to Deferred. Defaulted onto each new usage of "
+"Account debited on the referrer journal entry line of a promotion_code_usage "
+"of this type instead of its Final Account, while that usage's own 'Referrer "
+"Recognition Method' is set to Deferred. Defaulted onto each new usage of "
 "this type, but may still be overridden manually on the usage itself."
 msgstr ""
 
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_allocation__account_id
 msgid "Account of 'Journal Item'."
+msgstr ""
+
+#. module: ssi_promotion
+#: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_code_usage_recognition_view_form
+#: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_code_usage_view_form
+msgid "Accounting"
 msgstr ""
 
 #. module: ssi_promotion
@@ -166,8 +597,7 @@ msgstr ""
 msgid ""
 "Accounts 'Journal Item' is allowed to sit on, resolved from '# Usage''s own "
 "promotion type through its 'Allocation Account Selection Method'. Used only "
-"to filter 'Journal Item' on this row's own form/tree view -- never "
-"displayed."
+"to filter 'Journal Item' on this row's own form/tree view -- never displayed."
 msgstr ""
 
 #. module: ssi_promotion
@@ -347,8 +777,8 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_allocation__amount_reconciled
 msgid ""
-"Amount actually reconciled against 'Journal Item': 'Partial Reconcile''s own"
-" 'Amount', or zero while empty."
+"Amount actually reconciled against 'Journal Item': 'Partial Reconcile''s own "
+"'Amount', or zero while empty."
 msgstr ""
 
 #. module: ssi_promotion
@@ -649,9 +1079,9 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_allocation__currency_id
 msgid ""
-"Currency of 'Journal Item', empty when it is posted in the company currency."
-" Allocations of a foreign-currency 'Journal Item' are rejected when the "
-"usage opens."
+"Currency of 'Journal Item', empty when it is posted in the company currency. "
+"Allocations of a foreign-currency 'Journal Item' are rejected when the usage "
+"opens."
 msgstr ""
 
 #. module: ssi_promotion
@@ -702,8 +1132,8 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__recognition_date
 msgid ""
-"Date the deferred amount is due to be recognized. Defaulted to 'Usage Date',"
-" but may still be overridden manually while this usage is in Draft."
+"Date the deferred amount is due to be recognized. Defaulted to 'Usage Date', "
+"but may still be overridden manually while this usage is in Draft."
 msgstr ""
 
 #. module: ssi_promotion
@@ -723,9 +1153,9 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__referrer_recognition_date
 msgid ""
 "Date the referrer's own deferred amount is due to be recognized. Defaulted "
-"to 'Usage Date', but may still be overridden manually while this usage is in"
-" Draft -- a referral reward falling in a later fiscal year is exactly why it"
-" is kept apart from 'Recognition Date'."
+"to 'Usage Date', but may still be overridden manually while this usage is in "
+"Draft -- a referral reward falling in a later fiscal year is exactly why it "
+"is kept apart from 'Recognition Date'."
 msgstr ""
 
 #. module: ssi_promotion
@@ -763,8 +1193,8 @@ msgid ""
 "Defaulted from the promotion type's own 'Referrer Recognition Method', but "
 "may still be overridden manually while this usage is in Draft. 'Same as "
 "Customer' keeps the referrer following this usage's own 'Recognition "
-"Method'; Deferred routes the referrer journal entry line created on approval"
-" to 'Referrer Deferred Account' instead of its Final Account, independently "
+"Method'; Deferred routes the referrer journal entry line created on approval "
+"to 'Referrer Deferred Account' instead of its Final Account, independently "
 "of the voucher user's own side."
 msgstr ""
 
@@ -789,8 +1219,8 @@ msgid ""
 "by this Recognition Line: the usage's own 'Deferred Account' for the "
 "customer side, its 'Referrer Deferred Account' for a referrer side deferred "
 "on its own. Resolved from the usage's own ``_get_deferred_account`` -- the "
-"same resolver that picked the account when the usage was approved, so a line"
-" always credits back exactly what it debited."
+"same resolver that picked the account when the usage was approved, so a line "
+"always credits back exactly what it debited."
 msgstr ""
 
 #. module: ssi_promotion
@@ -805,8 +1235,7 @@ msgstr ""
 
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_create_due_promotion_recognition__usage_ids
-msgid ""
-"Deferred usages due for recognition as of Date, computed automatically."
+msgid "Deferred usages due for recognition as of Date, computed automatically."
 msgstr ""
 
 #. module: ssi_promotion
@@ -814,11 +1243,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_code_view_form
 #: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_type_view_form
 msgid "Discount"
-msgstr ""
-
-#. module: ssi_promotion
-#: model_terms:ir.ui.view,arch_db:ssi_promotion.promotion_code_usage_view_form
-msgid "Discount & Accounting Entry"
 msgstr ""
 
 #. module: ssi_promotion
@@ -966,8 +1390,8 @@ msgstr ""
 msgid ""
 "First ``account.partial.reconcile`` created by the usage's own "
 "'_30_reconcile' hook when this row's own 'Journal Item' was reconciled "
-"against the journal entry. Empty while the usage has not opened yet, or when"
-" the journal entry ran out of residual before reaching this row."
+"against the journal entry. Empty while the usage has not opened yet, or when "
+"the journal entry ran out of residual before reaching this row."
 msgstr ""
 
 #. module: ssi_promotion
@@ -979,8 +1403,8 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__allocation_account_ids
 msgid ""
-"Fixed set of accounts a promotion_code_usage_allocation row of this type may"
-" target, used when 'Allocation Account Selection Method' is set to Manual."
+"Fixed set of accounts a promotion_code_usage_allocation row of this type may "
+"target, used when 'Allocation Account Selection Method' is set to Manual."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1079,8 +1503,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__discount_type
 msgid ""
 "How the discount amount granted by a promotion code of this type is "
-"computed: Fixed = a flat amount, Percentage = a percentage of the referenced"
-" document's total, Python Code = a custom formula set through 'Discount "
+"computed: Fixed = a flat amount, Percentage = a percentage of the referenced "
+"document's total, Python Code = a custom formula set through 'Discount "
 "Python Code'."
 msgstr ""
 
@@ -1097,12 +1521,12 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__recognition_method
 msgid ""
-"How the discount granted by a promotion_code_usage of this type is booked on"
-" its journal entry(-ies). Immediate = the customer and referrer journal "
-"entry lines debit their Final Account (see 'Discount Account', falling back "
-"to the products' own income account) right away, exactly as before this "
-"field existed. Deferred = both lines debit 'Deferred Account' instead, so "
-"the discount can be recognized later by a separate document."
+"How the discount granted by a promotion_code_usage of this type is booked on "
+"its journal entry(-ies). Immediate = the customer and referrer journal entry "
+"lines debit their Final Account (see 'Discount Account', falling back to the "
+"products' own income account) right away, exactly as before this field "
+"existed. Deferred = both lines debit 'Deferred Account' instead, so the "
+"discount can be recognized later by a separate document."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1222,8 +1646,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__referrer_move_id
 msgid ""
 "Journal entry automatically created for the promotion code's referrer "
-"(promotion_code_id.partner_id) when this usage is approved, if the promotion"
-" code has a referrer."
+"(promotion_code_id.partner_id) when this usage is approved, if the promotion "
+"code has a referrer."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1505,8 +1929,8 @@ msgid ""
 "Odoo search domain on 'account.account' selecting the accounts a "
 "promotion_code_usage_allocation row of this type may target, used when "
 "'Allocation Account Selection Method' is set to Domain. The default keeps "
-"every reconcilable account allowed, matching the behaviour before this field"
-" existed."
+"every reconcilable account allowed, matching the behaviour before this field "
+"existed."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1561,8 +1985,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code__partner_id
 msgid ""
 "Partner this promotion code was issued for as a referrer. When set, "
-"approving a usage of this code also creates a journal entry for this partner"
-" in addition to the voucher user's journal entry."
+"approving a usage of this code also creates a journal entry for this partner "
+"in addition to the voucher user's journal entry."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1575,9 +1999,9 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_apply_promotion_code__partner_id
 msgid ""
-"Partner who will be billed the resulting accounting entry, resolved from the"
-" caller document's own _get_promotion_partner(). Shown for review only -- "
-"not editable here."
+"Partner who will be billed the resulting accounting entry, resolved from the "
+"caller document's own _get_promotion_partner(). Shown for review only -- not "
+"editable here."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1608,15 +2032,15 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__discount_percentage
 msgid ""
-"Percentage of the referenced document's total amount granted as discount per"
-" usage when 'Discount Type' is set to Percentage."
+"Percentage of the referenced document's total amount granted as discount per "
+"usage when 'Discount Type' is set to Percentage."
 msgstr ""
 
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_type__referrer_discount_percentage
 msgid ""
-"Percentage of the referenced document's total amount granted to the referrer"
-" as discount per usage when 'Referrer Discount Type' is set to Percentage."
+"Percentage of the referenced document's total amount granted to the referrer "
+"as discount per usage when 'Referrer Discount Type' is set to Percentage."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1642,8 +2066,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_recognition__amount
 msgid ""
 "Portion of the usage's own Amount Deferred released by this document. The "
-"sum of every Done Recognition's Amount may not exceed the usage's own Amount"
-" To Recognize."
+"sum of every Done Recognition's Amount may not exceed the usage's own Amount "
+"To Recognize."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1660,8 +2084,8 @@ msgstr ""
 msgid ""
 "Product resolved through the Product Usage Account Type mechanism (together "
 "with 'Referrer Discount Usage', falling back to 'Discount Usage') as the "
-"fallback for the referrer's own discount account (promotion_code.partner_id)"
-" when a promotion_code_usage of this type is approved. If left empty, "
+"fallback for the referrer's own discount account (promotion_code.partner_id) "
+"when a promotion_code_usage of this type is approved. If left empty, "
 "'Discount Product' is reused."
 msgstr ""
 
@@ -1889,8 +2313,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_allocation__move_line_id
 msgid ""
 "Receivable journal item to reduce with this usage's own journal entry. Only "
-"posted, reconcilable, not yet fully reconciled journal items with a positive"
-" residual amount are selectable."
+"posted, reconcilable, not yet fully reconciled journal items with a positive "
+"residual amount are selectable."
 msgstr ""
 
 #. module: ssi_promotion
@@ -1948,8 +2372,8 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_create_due_promotion_recognition__date
 msgid ""
-"Recognition documents are created for every usage whose own Recognition Date"
-" -- or whose own Referrer Recognition Date -- falls on or before this date, "
+"Recognition documents are created for every usage whose own Recognition Date "
+"-- or whose own Referrer Recognition Date -- falls on or before this date, "
 "and this is also the Date of every document created."
 msgstr ""
 
@@ -2230,24 +2654,24 @@ msgstr ""
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage__recognition_completed
 msgid ""
-"Technical flag read by this usage's own base.automation records "
-"(data/base_automation_data.xml) to drive its Open <-> Done transition while "
-"it has a deferred side. True once 'Amount Recognized' reaches 'Amount To "
-"Recognize' (or neither side is Deferred at all). Deliberately computed from "
-"'Discount Amount'/'Referrer Discount Amount'/'Recognition Method'/'Referrer "
+"Technical flag read by this usage's own base.automation records (data/"
+"base_automation_data.xml) to drive its Open <-> Done transition while it has "
+"a deferred side. True once 'Amount Recognized' reaches 'Amount To Recognize' "
+"(or neither side is Deferred at all). Deliberately computed from 'Discount "
+"Amount'/'Referrer Discount Amount'/'Recognition Method'/'Referrer "
 "Recognition Method'/'recognition_ids' directly, never by reading 'Amount To "
-"Recognize'/'Amount Recognized' themselves -- both stored on this same model,"
-" which would let base.automation's domain evaluation (triggered on every "
+"Recognize'/'Amount Recognized' themselves -- both stored on this same model, "
+"which would let base.automation's domain evaluation (triggered on every "
 "stored field computed on this model, not only 'state' changes) read this "
-"field while one of those two is itself mid-computation, corrupting it with a"
-" premature default value (open-synergy/ssi-promotion#72)."
+"field while one of those two is itself mid-computation, corrupting it with a "
+"premature default value (open-synergy/ssi-promotion#72)."
 msgstr ""
 
 #. module: ssi_promotion
 #: model:ir.model.fields,help:ssi_promotion.field_promotion_code_usage_recognition__ratio
 msgid ""
-"This document's own Amount divided by the usage's own Amount To Recognize --"
-" the proportion of each Line released by this document."
+"This document's own Amount divided by the usage's own Amount To Recognize -- "
+"the proportion of each Line released by this document."
 msgstr ""
 
 #. module: ssi_promotion
@@ -2279,7 +2703,8 @@ msgid ""
 "* Leave '/' to automatically generate number\n"
 "* Change '/' into any number/identifier to manually assign number.\n"
 "  Manual number assignment can be done in 'Draft' state\n"
-"  Only user with 'Can Manualy Assign Number' policy can manually assign number.\n"
+"  Only user with 'Can Manualy Assign Number' policy can manually assign "
+"number.\n"
 "* Transaction with number other than '/' can not be deleted."
 msgstr ""
 
@@ -2460,8 +2885,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_promotion.field_apply_promotion_code__side
 msgid ""
 "Which party the caller document belongs to. 'Voucher User' creates a new "
-"usage for it. 'Referrer' attaches it to the 'Referrer Reference Document' of"
-" the Draft usage that is already there, instead of creating a second one. "
+"usage for it. 'Referrer' attaches it to the 'Referrer Reference Document' of "
+"the Draft usage that is already there, instead of creating a second one. "
 "Derived from the selected 'Promotion Code', and editable -- a referrer can "
 "also redeem somebody else's code."
 msgstr ""
