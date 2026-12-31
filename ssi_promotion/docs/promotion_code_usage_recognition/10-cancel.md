@@ -1,6 +1,6 @@
 # Cancel Promotion Code Usage Recognition
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage_recognition`
 >

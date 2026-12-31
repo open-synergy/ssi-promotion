@@ -1,6 +1,6 @@
 # Edit Promotion Code Usage Recognition
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage_recognition`
 >
@@ -20,8 +20,8 @@
 1. Open the **Promotion ‣ Usage Recognitions** menu.
 2. Find and open the record to edit.
 3. Click the **Edit** button.
-4. Change the required fields — **# Usage**, **Date**, **Amount**, **Journal**, or
-   **Note**.
+4. Change the required fields — **# Usage**, **Date**, **Amount**, **Journal** (on the
+   **Accounting** tab), or **Note**.
 5. Click **Save**.
 
 ## Post-Condition

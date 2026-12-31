@@ -1,6 +1,6 @@
 # Approve Promotion Code Usage
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage`
 >
@@ -28,7 +28,8 @@
   reconcilable, not-yet-fully-reconciled, company-currency **Journal Item** whose own
   partner and account match the row's own **Source** (the voucher user for **Voucher
   User**, the promotion code's own referrer for **Referrer** — which also requires the
-  promotion code to actually have a referrer). Opening is rejected otherwise.
+  promotion code to actually have a referrer), and is not allocated by another usage
+  that is not **Cancelled** or **Rejected**. Opening is rejected otherwise.
 - **Access:** User is registered as an approver on the approval level that is currently
   **pending**.
 

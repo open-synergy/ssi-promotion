@@ -1,6 +1,6 @@
 # Restart Approval Process — Promotion Code
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code`
 >

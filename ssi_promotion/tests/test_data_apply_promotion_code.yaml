@@ -441,6 +441,27 @@ scenarios:
         target: "invoice"
         method: "action_post"
         as_user: "base.user_admin"
+      - step: "Create a posted receivable invoice as a second document"
+        action: "create"
+        model: "account.move"
+        save_as: "second_invoice"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Apply Promotion Code Twice Invoice Second Line"
+                account_id: "REC: income_account.id"
+      - step: "Post the second invoice"
+        action: "call"
+        target: "second_invoice"
+        method: "action_post"
+        as_user: "base.user_admin"
       - step: "Run the wizard a first time"
         action: "wizard"
         model: "apply_promotion_code"
@@ -449,7 +470,15 @@ scenarios:
         values:
           promotion_code_id: "REC: code.id"
         method: "action_apply_promotion_code"
-      - step: "Run the wizard a second time on the same document"
+      - step: "Run the wizard a second time on a second document"
+        action: "wizard"
+        model: "apply_promotion_code"
+        target: "second_invoice"
+        as_user: "base.user_admin"
+        values:
+          promotion_code_id: "REC: code.id"
+        method: "action_apply_promotion_code"
+      - step: "The first document's journal item is already taken"
         action: "wizard"
         model: "apply_promotion_code"
         target: "invoice"
@@ -457,18 +486,13 @@ scenarios:
         values:
           promotion_code_id: "REC: code.id"
         method: "action_apply_promotion_code"
-      - step: "Two separate usages now exist for this code and document"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "is already allocated by usage"
+      - step: "Two separate usages now exist for this code"
         action: "search"
         model: "promotion_code_usage"
-        domain:
-          [
-            ["promotion_code_id", "=", "REC: code.id"],
-            [
-              "document_reference",
-              "=",
-              "EVAL: 'account.move,%d' % registry['invoice'].id",
-            ],
-          ]
+        domain: [["promotion_code_id", "=", "REC: code.id"]]
         save_as: "usages"
         expect_count: 2
       - step: "Each usage carries its own allocation row"
@@ -1222,6 +1246,27 @@ scenarios:
         target: "referrer_invoice"
         method: "action_post"
         as_user: "base.user_admin"
+      - step: "Create a posted receivable invoice as a second document"
+        action: "create"
+        model: "account.move"
+        save_as: "second_invoice"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Apply Promotion Code Candidate Customer Second Line"
+                account_id: "REC: income_account.id"
+      - step: "Post the second invoice"
+        action: "call"
+        target: "second_invoice"
+        method: "action_post"
+        as_user: "base.user_admin"
       - step: "With no Draft usage at all, the referrer's own side is refused"
         action: "wizard"
         model: "apply_promotion_code"
@@ -1244,7 +1289,7 @@ scenarios:
       - step: "Apply the code to the voucher user's own side a second time"
         action: "wizard"
         model: "apply_promotion_code"
-        target: "invoice"
+        target: "second_invoice"
         as_user: "base.user_admin"
         values:
           promotion_code_id: "REC: code.id"

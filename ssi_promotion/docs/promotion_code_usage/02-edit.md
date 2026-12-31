@@ -1,6 +1,6 @@
 # Edit Promotion Code Usage
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage`
 >
@@ -32,7 +32,9 @@
    item(s), skipping any journal item already listed. Only works while **Reference
    Document** is set to a document whose own model supports it (e.g. a posted
    `account.move`); otherwise it fails with an error explaining why. Without it,
-   **Allocations** keeps whatever rows are already present.
+   **Allocations** keeps whatever rows are already present. A row is rejected when its
+   **Journal Item** is already allocated by another usage that is not **Cancelled** or
+   **Rejected**.
 6. Click **Save**.
 
 ## Post-Condition

@@ -3,6 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo import api, fields, models
+from odoo.osv import expression
 
 
 class PromotionCodeUsageRecognitionLine(models.Model):
@@ -120,6 +121,52 @@ class PromotionCodeUsageRecognitionLine(models.Model):
         related="recognition_id.currency_id",
         help="Currency inherited from the parent Recognition " "document.",
     )
+
+    def name_get(self):
+        """Compose the name shown when a line is picked from a Many2one.
+
+        :return: list of ``(id, "<recognition number> - <line type>")``,
+            with ``/`` standing in for a missing number
+        """
+        result = []
+        for record in self:
+            line_types = dict(
+                record._fields["line_type"]._description_selection(record.env)
+            )
+            name = "%s - %s" % (
+                record.recognition_id.name or "/",
+                line_types.get(record.line_type, ""),
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search lines by their Recognition document number.
+
+        :param name: the text typed by the user
+        :param args: extra domain to apply on top of the text search
+        :param operator: comparison operator for the text search
+        :param limit: maximum number of lines returned
+        :param name_get_uid: user whose access rights apply
+        :return: ids of the matching lines
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [("recognition_id.name", operator, name)]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
 
     @api.depends(
         "line_type",

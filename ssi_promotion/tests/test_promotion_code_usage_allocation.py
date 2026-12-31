@@ -14,3 +14,9 @@ class TestPromotionCodeUsageAllocation(YamlTransactionCase):
     def test_promotion_code_usage_allocation(self):
         """Run the reconciliation, cancel, and negative-path scenarios."""
         self.run_yaml_scenario("test_data_promotion_code_usage_allocation.yaml")
+
+    def test_promotion_code_usage_allocation_exclusive(self):
+        """Run the one-living-usage-per-journal-item scenarios."""
+        self.run_yaml_scenario(
+            "test_data_promotion_code_usage_allocation_exclusive.yaml"
+        )

@@ -1,0 +1,496 @@
+# Copyright 2026 OpenSynergy Indonesia
+# Copyright 2026 PT. Simetri Sinergi Indonesia
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+#
+# One journal item can only be allocated by one usage that is still alive
+# (open-synergy/ssi-promotion#91).
+
+options:
+  auto_refresh: true
+
+scenarios:
+  - name: "A journal item is free again once its usage is cancelled"
+    steps:
+      - step: "Get revenue account type"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "acc_type"
+      - step: "Create income account"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account"
+        values:
+          code: "ALLOC91-S1-INC"
+          name: "Exclusive Allocation Cancel Income"
+          user_type_id: "REC: acc_type.id"
+      - step: "Create sales journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Exclusive Allocation Cancel Journal"
+          code: "AL91A"
+          type: "sale"
+      - step: "Create discount product"
+        action: "create"
+        model: "product.product"
+        save_as: "product"
+        values:
+          name: "Exclusive Allocation Cancel Product"
+          type: "service"
+          property_account_income_id: "REC: income_account.id"
+      - step: "Get current asset account type"
+        action: "ref"
+        xml_id: "account.data_account_type_current_assets"
+        save_as: "asset_type"
+      - step: "Create deferred account"
+        action: "create"
+        model: "account.account"
+        save_as: "deferred_account"
+        values:
+          code: "ALLOC91-S1-DEF"
+          name: "Exclusive Allocation Cancel Deferred"
+          user_type_id: "REC: asset_type.id"
+      - step: "Create customer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "customer"
+        values:
+          name: "Exclusive Allocation Cancel Customer"
+      - step: "Create referrer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "referrer"
+        values:
+          name: "Exclusive Allocation Cancel Referrer"
+      - step: "Find account.move model"
+        action: "search"
+        model: "ir.model"
+        domain: [["model", "=", "account.move"]]
+        save_as: "account_move_model"
+        limit: 1
+        expect_count: 1
+      - step: "Create promotion type"
+        action: "create"
+        model: "promotion_type"
+        save_as: "ptype"
+        values:
+          name: "Exclusive Allocation Cancel Type"
+          code: "/"
+          discount_usage_id:
+            "REF: ssi_product_usage_account_type.product_usage_type_income"
+          account_id: "REC: income_account.id"
+          journal_id: "REC: journal.id"
+          product_id: "REC: product.id"
+          usage_limit: 10
+          allowed_model_ids:
+            - - 6
+              - 0
+              - - "REC: account_move_model.id"
+          discount_type: "fixed"
+          discount_amount: 50000.0
+          recognition_method: "deferred"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Create promotion code owned by the referrer"
+        action: "create"
+        model: "promotion_code"
+        save_as: "code"
+        values:
+          name: "ALLOC91-S1-001"
+          type_id: "REC: ptype.id"
+          partner_id: "REC: referrer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm promotion code"
+        action: "call"
+        target: "code"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve promotion code"
+        action: "call"
+        target: "code"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Create invoice_x"
+        action: "create"
+        model: "account.move"
+        save_as: "invoice_x"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Exclusive Allocation Cancel invoice_x"
+                account_id: "REC: income_account.id"
+      - step: "Post invoice_x"
+        action: "call"
+        target: "invoice_x"
+        method: "action_post"
+        as_user: "base.user_admin"
+      - step: "Find the receivable line of invoice_x"
+        action: "search"
+        model: "account.move.line"
+        domain:
+          [
+            ["move_id", "=", "REC: invoice_x.id"],
+            ["account_id.internal_type", "=", "receivable"],
+          ]
+        save_as: "line_invoice_x"
+        expect_count: 1
+      - step: "Create invoice_y"
+        action: "create"
+        model: "account.move"
+        save_as: "invoice_y"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Exclusive Allocation Cancel invoice_y"
+                account_id: "REC: income_account.id"
+      - step: "Post invoice_y"
+        action: "call"
+        target: "invoice_y"
+        method: "action_post"
+        as_user: "base.user_admin"
+      - step: "Find the receivable line of invoice_y"
+        action: "search"
+        model: "account.move.line"
+        domain:
+          [
+            ["move_id", "=", "REC: invoice_y.id"],
+            ["account_id.internal_type", "=", "receivable"],
+          ]
+        save_as: "line_invoice_y"
+        expect_count: 1
+      - step: "Create usage_a"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_a"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+          name: "ALLOC91-S1-A"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Create usage_b"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_b"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+          name: "ALLOC91-S1-B"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Usage A allocates journal item X"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_a.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_x.id"
+      - step: "Usage B allocates journal item Y"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_b.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_y.id"
+      - step: "Create the cancellation reason"
+        action: "create"
+        model: "base.cancel_reason"
+        save_as: "reason"
+        values:
+          name: "Exclusive Allocation Cancel Reason"
+          code: "ALLOC91CANCEL"
+          global_use: true
+      - step: "Cancel usage A via the wizard"
+        action: "wizard"
+        model: "base.select_cancel_reason"
+        target: "usage_a"
+        as_user: "base.user_admin"
+        values:
+          cancel_reason_id: "REC: reason.id"
+        method: "action_confirm"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+      - step: "Usage B may now allocate journal item X"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_b.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_x.id"
+
+  - name: "A journal item of a living usage is rejected for another usage"
+    steps:
+      - step: "Get revenue account type"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "acc_type"
+      - step: "Create income account"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account"
+        values:
+          code: "ALLOC91-S2-INC"
+          name: "Exclusive Allocation Open Income"
+          user_type_id: "REC: acc_type.id"
+      - step: "Create sales journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Exclusive Allocation Open Journal"
+          code: "AL91B"
+          type: "sale"
+      - step: "Create discount product"
+        action: "create"
+        model: "product.product"
+        save_as: "product"
+        values:
+          name: "Exclusive Allocation Open Product"
+          type: "service"
+          property_account_income_id: "REC: income_account.id"
+      - step: "Get current asset account type"
+        action: "ref"
+        xml_id: "account.data_account_type_current_assets"
+        save_as: "asset_type"
+      - step: "Create deferred account"
+        action: "create"
+        model: "account.account"
+        save_as: "deferred_account"
+        values:
+          code: "ALLOC91-S2-DEF"
+          name: "Exclusive Allocation Open Deferred"
+          user_type_id: "REC: asset_type.id"
+      - step: "Create customer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "customer"
+        values:
+          name: "Exclusive Allocation Open Customer"
+      - step: "Create referrer partner"
+        action: "create"
+        model: "res.partner"
+        save_as: "referrer"
+        values:
+          name: "Exclusive Allocation Open Referrer"
+      - step: "Find account.move model"
+        action: "search"
+        model: "ir.model"
+        domain: [["model", "=", "account.move"]]
+        save_as: "account_move_model"
+        limit: 1
+        expect_count: 1
+      - step: "Create promotion type"
+        action: "create"
+        model: "promotion_type"
+        save_as: "ptype"
+        values:
+          name: "Exclusive Allocation Open Type"
+          code: "/"
+          discount_usage_id:
+            "REF: ssi_product_usage_account_type.product_usage_type_income"
+          account_id: "REC: income_account.id"
+          journal_id: "REC: journal.id"
+          product_id: "REC: product.id"
+          usage_limit: 10
+          allowed_model_ids:
+            - - 6
+              - 0
+              - - "REC: account_move_model.id"
+          discount_type: "fixed"
+          discount_amount: 50000.0
+          recognition_method: "deferred"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Create promotion code owned by the referrer"
+        action: "create"
+        model: "promotion_code"
+        save_as: "code"
+        values:
+          name: "ALLOC91-S2-001"
+          type_id: "REC: ptype.id"
+          partner_id: "REC: referrer.id"
+          user_id: "REF: base.user_admin"
+      - step: "Confirm promotion code"
+        action: "call"
+        target: "code"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve promotion code"
+        action: "call"
+        target: "code"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Create invoice_x"
+        action: "create"
+        model: "account.move"
+        save_as: "invoice_x"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Exclusive Allocation Open invoice_x"
+                account_id: "REC: income_account.id"
+      - step: "Post invoice_x"
+        action: "call"
+        target: "invoice_x"
+        method: "action_post"
+        as_user: "base.user_admin"
+      - step: "Find the receivable line of invoice_x"
+        action: "search"
+        model: "account.move.line"
+        domain:
+          [
+            ["move_id", "=", "REC: invoice_x.id"],
+            ["account_id.internal_type", "=", "receivable"],
+          ]
+        save_as: "line_invoice_x"
+        expect_count: 1
+      - step: "Create invoice_y"
+        action: "create"
+        model: "account.move"
+        save_as: "invoice_y"
+        values:
+          move_type: "out_invoice"
+          partner_id: "REC: customer.id"
+          journal_id: "REC: journal.id"
+          invoice_line_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product.id"
+                quantity: 1
+                price_unit: 1000000.0
+                name: "Exclusive Allocation Open invoice_y"
+                account_id: "REC: income_account.id"
+      - step: "Post invoice_y"
+        action: "call"
+        target: "invoice_y"
+        method: "action_post"
+        as_user: "base.user_admin"
+      - step: "Find the receivable line of invoice_y"
+        action: "search"
+        model: "account.move.line"
+        domain:
+          [
+            ["move_id", "=", "REC: invoice_y.id"],
+            ["account_id.internal_type", "=", "receivable"],
+          ]
+        save_as: "line_invoice_y"
+        expect_count: 1
+      - step: "Create usage_a"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_a"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+          name: "ALLOC91-S2-A"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Create usage_b"
+        action: "create"
+        model: "promotion_code_usage"
+        save_as: "usage_b"
+        values:
+          promotion_code_id: "REC: code.id"
+          partner_id: "REC: customer.id"
+          user_id: "REF: base.user_admin"
+          name: "ALLOC91-S2-B"
+          deferred_account_id: "REC: deferred_account.id"
+          recognition_journal_id: "REC: journal.id"
+      - step: "Usage A allocates journal item X"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_a.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_x.id"
+      - step: "Confirm usage_a"
+        action: "call"
+        target: "usage_a"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve usage_a"
+        action: "call"
+        target: "usage_a"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Usage B cannot allocate X as Voucher User"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_b.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_x.id"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already allocated by usage 'ALLOC91-S2-A'"
+      - step: "Usage B cannot allocate X as Referrer either"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_b.id"
+          source: "referrer"
+          move_line_id: "REC: line_invoice_x.id"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already allocated by usage 'ALLOC91-S2-A'"
+      - step: "The same usage still cannot list X twice"
+        action: "create"
+        model: "promotion_code_usage_allocation"
+        values:
+          usage_id: "REC: usage_a.id"
+          source: "customer"
+          move_line_id: "REC: line_invoice_x.id"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already allocated under Source"

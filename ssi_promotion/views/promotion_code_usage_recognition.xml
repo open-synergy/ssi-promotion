@@ -55,7 +55,6 @@
         <data>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="usage_id" />
-                <field name="journal_id" />
             </xpath>
             <xpath expr="//group[@name='header_right']" position="inside">
                 <field name="date" />
@@ -67,7 +66,6 @@
                         options="{'currency_field': 'currency_id'}"
                     />
                 <field name="ratio" widget="percentage" />
-                <field name="move_id" />
             </xpath>
             <xpath expr="//page[1]" position="before">
                 <page name="recognition_line" string="Recognition Lines">
@@ -89,6 +87,12 @@
                             </group>
                         </form>
                     </field>
+                </page>
+                <page name="accounting" string="Accounting">
+                    <group name="accounting_1" colspan="4" col="2">
+                        <field name="journal_id" />
+                        <field name="move_id" />
+                    </group>
                 </page>
             </xpath>
         </data>

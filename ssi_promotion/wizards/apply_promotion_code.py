@@ -196,17 +196,20 @@ class ApplyPromotionCode(models.TransientModel):
         self.ensure_one()
         document = self._get_document()
         if not document or "promotion_usage_ids" not in document._fields:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Apply promotion code
 Database ID: %s
 Problem: The document this wizard was opened from does not support \
 promotion codes (its own model does not carry mixin.promotion_object)
 Solution: Open this wizard from a document whose own model inherits \
 mixin.promotion_object
-""" % (
-                self.id,
+"""
+                )
+                % (self.id,)
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def _check_allowed_model(self, document):
         """Require the promotion type to allow the document's own model.
@@ -220,20 +223,25 @@ mixin.promotion_object
             "model"
         )
         if document._name not in allowed_models:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Apply promotion code
 Database ID: %s
 Problem: The promotion type of promotion code '%s' does not allow \
 reference document model '%s'
 Solution: Choose a promotion code whose own promotion type's Allowed \
 Reference Models includes '%s', or update that configuration
-""" % (
-                self.id,
-                self.promotion_code_id.display_name,
-                document._name,
-                document._name,
+"""
+                )
+                % (
+                    self.id,
+                    self.promotion_code_id.display_name,
+                    document._name,
+                    document._name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def _get_localdict(self, document):
         """Build the safe-eval context for the apply-check Python code.
@@ -291,18 +299,23 @@ Reference Models includes '%s', or update that configuration
                 self.promotion_code_id.type_id.display_name,
             )
         )
-        error_message = """
+        error_message = (
+            _(
+                """
 Context: Apply promotion code
 Database ID: %s
 Problem: %s
 Solution: Satisfy the rule written in the 'Apply Check Python Code' of \
 promotion type '%s', or update that configuration
-""" % (
-            self.id,
-            problem,
-            self.promotion_code_id.type_id.display_name,
+"""
+            )
+            % (
+                self.id,
+                problem,
+                self.promotion_code_id.type_id.display_name,
+            )
         )
-        raise UserError(_(error_message))
+        raise UserError(error_message)
 
     def action_apply_promotion_code(self):
         """Apply this wizard's own promotion code to its caller
@@ -389,7 +402,9 @@ promotion type '%s', or update that configuration
         self.ensure_one()
         candidates = self._get_referrer_usage_candidates()
         if not candidates:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Apply promotion code
 Database ID: %s
 Problem: No Draft usage of promotion code '%s' is waiting for a referrer \
@@ -397,13 +412,18 @@ reference document
 Solution: Apply this promotion code to the voucher user's own document \
 first, and leave the resulting usage in 'Draft' -- the referrer's own side \
 can only be attached before the usage is opened
-""" % (
-                self.id,
-                self.promotion_code_id.display_name,
+"""
+                )
+                % (
+                    self.id,
+                    self.promotion_code_id.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         if len(candidates) > 1:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Context: Apply promotion code
 Database ID: %s
 Problem: %s Draft usages of promotion code '%s' are waiting for a referrer \
@@ -411,13 +431,16 @@ reference document: %s
 Solution: Open the usage this document belongs to and fill in its own \
 'Referrer Reference Document' there -- this wizard does not guess which one \
 is meant
-""" % (
-                self.id,
-                len(candidates),
-                self.promotion_code_id.display_name,
-                self._get_candidate_labels(candidates),
+"""
+                )
+                % (
+                    self.id,
+                    len(candidates),
+                    self.promotion_code_id.display_name,
+                    self._get_candidate_labels(candidates),
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         candidates.write(
             {
                 "referrer_document_reference": "{},{}".format(

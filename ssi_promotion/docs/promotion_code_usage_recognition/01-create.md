@@ -1,6 +1,6 @@
 # Create Promotion Code Usage Recognition
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage_recognition`
 >
@@ -27,8 +27,8 @@
      today. May not be earlier than the usage's own Usage Date.
    - **Amount** _(required)_: Automatically filled from **# Usage**'s own Amount
      Deferred. Change if needed.
-   - **Journal** _(required)_: Automatically filled from **# Usage**'s own Recognition
-     Journal. Change if needed.
+   - **Journal** _(required)_ (on the **Accounting** tab): Automatically filled from **#
+     Usage**'s own Recognition Journal. Change if needed.
    - **Note**: Free-form note. Optional.
 4. Click **Save**.
 

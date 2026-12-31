@@ -1,6 +1,6 @@
 # Reset Document Number — Promotion Code Usage
 
-> **Module:** ssi_promotion
+> **Module:** `ssi_promotion`
 >
 > **Model:** `promotion_code_usage`
 >
