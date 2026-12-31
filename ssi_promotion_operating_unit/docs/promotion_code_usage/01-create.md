@@ -1,6 +1,6 @@
 # Create Promotion Code Usage
 
-> **Module:** ssi_promotion_operating_unit
+> **Module:** `ssi_promotion_operating_unit`
 >
 > **Extends:** ssi_promotion — model `promotion_code_usage`, aksi `01-create`
 
